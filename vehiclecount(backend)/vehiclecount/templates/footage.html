@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vehicle count: {{ job.name }}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.5; }
+      button { font-size: larger; }
+      #view { position: relative; display: inline-block; max-width: 100%; }
+      #view img { display: block; max-width: 100%; max-height: 65vh; }
+      #line { position: absolute; left: 0; right: 0; border-top: 4px solid #e53935; }
+      #place { width: 100%; }
+      #total { font-size: 2.5rem; margin: .5rem 0 0; }
+      progress { width: 100%; }
+      .error { color: #7a1c13; }
+    </style>
+  </head>
+  <body>
+    <h1>{{ job.name }}</h1>
+    <div id="view"><img id="picture" src="{% url 'footage_picture' job_id %}" alt="The road, with the counting line"><div id="line"></div></div>
+
+    <form id="setup" hidden>
+      {% csrf_token %}
+      <p><label for="place">Move the red line to where every vehicle crosses it, close enough to see them clearly.</label></p>
+      <input type="range" id="place" name="line" min="5" max="95" value="{{ line }}">
+      <p><button type="submit">Start counting</button></p>
+    </form>
+
+    <div id="result" hidden>
+      <p id="total"></p>
+      <ul id="kinds"></ul>
+      <progress id="bar" max="100" aria-label="Progress"></progress>
+      <p id="status" role="status"></p>
+      <button type="button" id="stop">Stop</button>
+    </div>
+    <p id="error" class="error" role="alert"></p>
+    <p><a href="{% url 'footage' %}">Use another video</a></p>
+
+    <script>
+      const el = (id) => document.getElementById(id);
+      const post = (url, body) => fetch(url, {
+        method: 'POST', body, headers: { 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value },
+      });
+      const placeLine = () => { el('line').style.top = `calc(${el('place').value}% - 2px)`; };
+      el('place').addEventListener('input', placeLine);
+
+      const show = (job) => {
+        const ready = job.state === 'ready';
+        el('setup').hidden = !ready;
+        el('line').hidden = !ready;   // once counting, the line is drawn on the picture
+        el('result').hidden = ready;
+        el('total').textContent = `${job.total} vehicle${job.total === 1 ? '' : 's'}`;
+        el('kinds').replaceChildren(...Object.entries(job.by_kind).map(([kind, number]) => {
+          const item = document.createElement('li');
+          item.textContent = `${kind[0].toUpperCase()}${kind.slice(1)}: ${number}`;
+          return item;
+        }));
+        if (job.percent === null) el('bar').removeAttribute('value'); else el('bar').value = job.percent;
+        el('stop').hidden = job.state !== 'counting';
+        el('status').textContent = {
+          ready: '',
+          counting: `Counting\u2026 ${job.seconds || 0} s of video so far`,
+          done: `Finished. Counted by ${job.method}. Types are estimates.`,
+          stopped: `Stopped after ${job.seconds || 0} s of video.`,
+          failed: 'Counting failed. Try saving the video as MP4 and uploading it again.',
+        }[job.state];
+      };
+
+      const follow = async () => {
+        try {
+          const response = await fetch("{% url 'footage_progress' job_id %}");
+          if (!response.ok) throw new Error('This footage is no longer here. Upload it again.');
+          const job = await response.json();
+          el('error').textContent = '';
+          show(job);
+          if (job.state === 'ready') return;
+          el('picture').src = `{% url 'footage_picture' job_id %}?${Date.now()}`;
+          if (job.state === 'counting') setTimeout(follow, 400);
+        } catch (err) {
+          el('error').textContent = err.message;
+        }
+      };
+
+      el('setup').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const response = await post("{% url 'footage_start' job_id %}", new FormData(el('setup')));
+        if (response.ok) follow();
+        else el('error').textContent = (await response.json()).error;
+      });
+      el('stop').addEventListener('click', () => post("{% url 'footage_stop' job_id %}"));
+
+      placeLine();
+      follow();
+    </script>
+  </body>
+</html>

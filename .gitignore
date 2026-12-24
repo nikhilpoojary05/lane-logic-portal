@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+frontend/build/
+
+# Runtime data
+uploads/
+*.sqlite3
+
+# Pictures and models used in training
+vehiclecount(backend)/training/work/
+
+# IDE / notebook clutter
+.idea/
+.idea.zip
+.ipynb_checkpoints/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log

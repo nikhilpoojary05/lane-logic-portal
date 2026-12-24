@@ -1,0 +1,27 @@
+<html>
+  <head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'images/' %}" type="text/css">
+    <title>Vehicle Counting System</title>
+  </head>
+  
+  <body>
+    <centre><img src="{% static 'image.png' %}"></centre> <br/><br/><br/><br/>
+  
+    {% if error %}
+      <h2>Could not count vehicles</h2>
+      <p>{{ error }}</p>
+    {% else %}
+      <h2>Total number of vehicles: {{q}}</h2>
+      {% if by_kind %}
+        <ul>
+          {% for kind, number in by_kind.items %}<li>{{ kind|capfirst }}: {{ number }}</li>{% endfor %}
+        </ul>
+        <p>Types are estimates: vans count as cars, and buses and lorries can be mixed up.</p>
+      {% endif %}
+      {% if method %}<p>Counted by {{ method }}.</p>{% endif %}
+    {% endif %}
+      
+    
+  </body>
+</html>

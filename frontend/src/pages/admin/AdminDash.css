@@ -1,0 +1,201 @@
+/* Admin dashboard. Colors are roles from the data-viz reference palette (light mode;
+   the app has no dark theme). The three categorical slots were run through the
+   palette validator: all checks pass; the aqua slot is below 3:1 on the surface,
+   so every part is also named and counted in text beside the bar. */
+.viz-root {
+  --surface-1: #fcfcfb;
+  --page-plane: #f9f9f7;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --gridline: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+  --series-1: #2a78d6; /* blue: also the single-series and meter hue */
+  --series-2: #eb6834; /* orange */
+  --series-3: #1baf7a; /* aqua */
+  --meter-track: #cde2fb; /* lighter step of the blue ramp */
+  --serious: #ec835a;
+
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.dash-header h1 { font-size: 26px; margin: 0; }
+.dash-header p { margin: 0; color: var(--text-secondary); }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* four tiles: 4 across, 2 x 2, or 1 column; never 3 + 1 */
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1180px) {
+  .dash-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+  .dash-grid { grid-template-columns: 1fr; }
+}
+.dash-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--text-primary);
+}
+.card-note { color: var(--text-muted); font-size: 13px; margin: 8px 0 0; }
+
+/* ---- stat tile ---- */
+.tile-label { color: var(--text-secondary); font-size: 14px; margin: 0 0 6px; }
+.tile-value { font-size: 32px; font-weight: 600; line-height: 1.1; margin: 0; }
+.tile-note { color: var(--text-muted); font-size: 13px; margin: 6px 0 0; }
+
+/* ---- meter ---- */
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--meter-track);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.meter-fill { height: 100%; background: var(--series-1); border-radius: 4px; }
+
+/* ---- thin segmented bar + key list ---- */
+.segbar {
+  display: flex;
+  gap: 2px; /* surface gap between parts */
+  height: 8px;
+  margin-bottom: 14px;
+}
+.segbar-part { height: 100%; }
+.segbar-part:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.segbar-part:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.segbar-empty { height: 8px; border-radius: 4px; background: var(--gridline); margin-bottom: 14px; }
+
+.keylist { list-style: none; margin: 0; padding: 0; }
+.keylist li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--gridline);
+  font-variant-numeric: tabular-nums;
+}
+.keylist li:first-child { border-top: 0; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+.key-count { font-weight: 600; }
+.key-share { color: var(--text-muted); min-width: 3.5em; text-align: right; }
+
+/* ---- column chart ---- */
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--series-1);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.columns {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 140px;
+  border-bottom: 1px solid var(--baseline);
+  margin-top: 8px;
+}
+.column-slot {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  outline-offset: 2px;
+  cursor: default;
+}
+.column-slot:focus-visible { outline: 2px solid var(--series-1); border-radius: 4px; }
+.column {
+  width: 100%;
+  max-width: 24px;
+  background: var(--series-1);
+  border-radius: 4px 4px 0 0; /* rounded data end, square at the baseline */
+}
+.column-slot:hover .column,
+.column-slot:focus-visible .column { filter: brightness(0.88); }
+.column-axis {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.column-axis span { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; }
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.12);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.tooltip strong { display: block; font-size: 15px; }
+
+.datatable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.datatable th, .datatable td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--gridline); }
+.datatable td:last-child, .datatable th:last-child { text-align: right; }
+
+/* ---- needs attention ---- */
+.attention { list-style: none; margin: 0; padding: 0; }
+.attention li { padding: 8px 0; border-top: 1px solid var(--gridline); }
+.attention li:first-child { border-top: 0; }
+.attention-flag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-left: 3px solid var(--serious);
+  padding-left: 6px;
+  margin-right: 6px;
+}
+.all-clear { color: var(--text-secondary); margin: 0; }
+
+/* ---- exports ---- */
+.export-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

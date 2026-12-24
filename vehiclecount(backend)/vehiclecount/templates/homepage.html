@@ -1,0 +1,13 @@
+<html>
+  <head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'images/' %}" type="text/css">
+    <title>Vehicle Counting System</title>
+  </head>
+  
+  <body>
+    <centre><img src="{% static 'image.png' %}"></centre> <br/><br/><br/><br/>
+    <button style="font-size: larger;" onclick="location.href='{% url 'countpagecheck' %}'"> GET STARTED </button>
+    <button style="font-size: larger;" onclick="location.href='{% url 'footage' %}'"> USE MY OWN FOOTAGE </button><br><br>
+  </body>
+</html>
